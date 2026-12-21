@@ -361,7 +361,6 @@
       cursor: pointer;
       backdrop-filter: blur(8px);
       transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-      animation: cardIn 0.22s ease both;
     }
 
     @keyframes cardIn {
@@ -694,32 +693,60 @@
       }
     }
 
-    function renderShop() {
+    const shopCardRefs = new Map();
+    let renderedTab = null;
+
+    function createUpgradeCard(u) {
+      const card = document.createElement('div');
+      card.className = 'upgrade-card disabled';
+      card.innerHTML = `
+        <div class="upgrade-icon">${u.icon}</div>
+        <div class="upgrade-left">
+          <div class="upgrade-name">${u.name} <span class="owned-tag">ур. 0</span></div>
+          <div class="upgrade-desc">${u.desc}</div>
+        </div>
+        <div class="upgrade-buy">0</div>
+      `;
+      card.addEventListener('click', () => buyUpgrade(u.id, card));
+      return {
+        card,
+        ownedEl: card.querySelector('.owned-tag'),
+        buyEl: card.querySelector('.upgrade-buy')
+      };
+    }
+
+    function renderShop(forceRebuild = false) {
       const shopEl = document.getElementById('shop');
-      shopEl.innerHTML = '';
       const items = UPGRADES.filter(u => u.category === currentTab);
-      items.forEach((u, idx) => {
+
+      if (forceRebuild || renderedTab !== currentTab) {
+        renderedTab = currentTab;
+        shopCardRefs.clear();
+        shopEl.innerHTML = '';
+
+        items.forEach((u, idx) => {
+          const refs = createUpgradeCard(u);
+          refs.card.style.animation = `cardIn 0.22s ease ${idx * 0.04}s both`;
+          shopCardRefs.set(u.id, refs);
+          shopEl.appendChild(refs.card);
+        });
+      }
+
+      items.forEach(u => {
+        const refs = shopCardRefs.get(u.id);
+        if (!refs) return;
         const count = state.upgrades[u.id] || 0;
         const cost = getUpgradeCost(u);
         const canBuy = state.score >= cost;
 
-        const card = document.createElement('div');
-        card.className = 'upgrade-card ' + (canBuy ? 'affordable' : 'disabled');
-        card.style.animationDelay = `${idx * 0.04}s`;
-        card.innerHTML = `
-          <div class="upgrade-icon">${u.icon}</div>
-          <div class="upgrade-left">
-            <div class="upgrade-name">${u.name} <span class="owned-tag">ур. ${count}</span></div>
-            <div class="upgrade-desc">${u.desc}</div>
-          </div>
-          <div class="upgrade-buy">${cost.toLocaleString('ru-RU')}</div>
-        `;
-        card.addEventListener('click', () => buyUpgrade(u.id, card));
-        shopEl.appendChild(card);
+        refs.ownedEl.textContent = `ур. ${count}`;
+        refs.buyEl.textContent = cost.toLocaleString('ru-RU');
+        refs.card.classList.toggle('affordable', canBuy);
+        refs.card.classList.toggle('disabled', !canBuy);
       });
     }
 
-    function render(rebuildShop = true) {
+    function render(forceRebuildShop = false) {
       document.getElementById('scoreDisplay').textContent = Math.floor(state.score).toLocaleString('ru-RU');
       document.getElementById('cpcDisplay').textContent = `+${getCpc()} за клик`;
       document.getElementById('cpsDisplay').textContent = `+${getCps()} / сек`;
@@ -747,7 +774,7 @@
         spawnSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, 16, ['#fbbf24', '#38bdf8', '#c084fc', '#ffffff']);
       }
 
-      if (rebuildShop) renderShop();
+      renderShop(forceRebuildShop);
     }
 
     function buyUpgrade(id, cardEl) {
@@ -769,7 +796,7 @@
         cardEl.classList.add('bought');
       }
 
-      render(true);
+      render(false);
       saveState();
     }
 
@@ -779,7 +806,7 @@
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         currentTab = btn.dataset.tab;
-        renderShop();
+        renderShop(true);
       });
     });
 
@@ -904,7 +931,7 @@
       document.body.appendChild(ft);
       setTimeout(() => ft.remove(), 780);
 
-      render(true);
+      render(false);
       saveState();
     });
 
@@ -938,7 +965,7 @@
       const cps = getCps();
       if (cps > 0) {
         state.score += cps;
-        render(true);
+        render(false);
       }
     }, 1000);
 
