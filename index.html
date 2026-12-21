@@ -7,13 +7,14 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-dark: #110c1f;
-      --bg-mid: #1c1333;
-      --card-bg: rgba(39, 28, 69, 0.78);
+      --bg-dark: #0e0a1a;
+      --bg-mid: #1a1230;
+      --card-bg: rgba(35, 25, 64, 0.78);
       --card-border: rgba(196, 155, 255, 0.22);
       --accent: #a855f7;
-      --accent-glow: rgba(168, 85, 247, 0.45);
+      --accent-glow: rgba(168, 85, 247, 0.5);
       --accent-2: #38bdf8;
+      --gold: #fbbf24;
       --text: #f8f5ff;
       --muted: #b8a9d9;
       --success: #4ade80;
@@ -32,18 +33,29 @@
       width: 100%;
       min-height: 100vh;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 50% 0%, #2a1b4e 0%, var(--bg-mid) 45%, var(--bg-dark) 100%);
+      background: radial-gradient(circle at 50% 0%, #2d1c59 0%, var(--bg-mid) 45%, var(--bg-dark) 100%);
       color: var(--text);
       overflow-x: hidden;
     }
 
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
     .app {
+      position: relative;
+      z-index: 1;
       max-width: 440px;
       margin: 0 auto;
       padding: 14px 16px 28px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
     }
 
     /* Шапка */
@@ -55,7 +67,7 @@
       border: 1px solid var(--card-border);
       border-radius: 16px;
       padding: 10px 14px;
-      backdrop-filter: blur(8px);
+      backdrop-filter: blur(10px);
     }
 
     .user-info {
@@ -75,27 +87,43 @@
     }
 
     .level-badge {
-      background: rgba(168, 85, 247, 0.22);
-      border: 1px solid rgba(168, 85, 247, 0.5);
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.3), rgba(56, 189, 248, 0.25));
+      border: 1px solid rgba(196, 155, 255, 0.55);
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
-      color: #e9d5ff;
+      color: #f3e8ff;
+      transition: transform 0.25s ease;
     }
 
-    /* Баланс и прогресс */
+    .level-badge.pop {
+      animation: badgePop 0.5s ease;
+    }
+
+    @keyframes badgePop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.25); box-shadow: 0 0 18px var(--accent-2); }
+      100% { transform: scale(1); }
+    }
+
+    /* Баланс и комбо */
     .stats {
       text-align: center;
-      padding: 6px 0;
+      padding: 4px 0;
     }
 
     .score {
-      font-size: 42px;
+      font-size: 44px;
       font-weight: 800;
       letter-spacing: -0.5px;
-      text-shadow: 0 0 20px var(--accent-glow);
-      line-height: 1.1;
+      text-shadow: 0 0 24px var(--accent-glow);
+      line-height: 1.08;
+      transition: transform 0.08s ease;
+    }
+
+    .score.bump {
+      transform: scale(1.06);
     }
 
     .sub-stats {
@@ -104,7 +132,30 @@
       color: var(--muted);
       display: flex;
       justify-content: center;
-      gap: 14px;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .combo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: var(--gold);
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .combo-pill.active {
+      opacity: 1;
+      transform: scale(1);
     }
 
     .xp-bar-wrap {
@@ -114,6 +165,7 @@
       background: rgba(255, 255, 255, 0.1);
       border-radius: 999px;
       overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     .xp-bar {
@@ -122,6 +174,7 @@
       background: linear-gradient(90deg, var(--accent), var(--accent-2));
       border-radius: 999px;
       transition: width 0.2s ease;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.55);
     }
 
     /* Зона клика */
@@ -130,35 +183,101 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 12px 0;
-      min-height: 240px;
+      padding: 14px 0;
+      min-height: 245px;
+    }
+
+    .aura {
+      position: absolute;
+      width: 228px;
+      height: 228px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.38) 0%, rgba(56, 189, 248, 0.15) 55%, transparent 72%);
+      animation: auraPulse 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes auraPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.7; }
+      50% { transform: scale(1.08); opacity: 1; }
     }
 
     .felix-btn {
-      width: 210px;
-      height: 210px;
+      width: 214px;
+      height: 214px;
       border-radius: 50%;
-      border: 3px solid rgba(196, 155, 255, 0.45);
-      background: radial-gradient(circle at 50% 35%, #3f2b70 0%, #241845 75%);
-      box-shadow: 0 0 40px var(--accent-glow), inset 0 0 25px rgba(255, 255, 255, 0.08);
+      border: 3px solid rgba(196, 155, 255, 0.55);
+      background: radial-gradient(circle at 50% 30%, #483082 0%, #241845 78%);
+      box-shadow: 0 0 42px var(--accent-glow), inset 0 0 26px rgba(255, 255, 255, 0.1);
       display: flex;
       justify-content: center;
       align-items: center;
       cursor: pointer;
-      transition: transform 0.08s ease, box-shadow 0.12s ease;
       position: relative;
       touch-action: manipulation;
+      transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s ease;
+      animation: floatIdle 3.8s ease-in-out infinite;
+      outline: none;
     }
 
-    .felix-btn:active {
-      transform: scale(0.93);
-      box-shadow: 0 0 25px var(--accent-glow), inset 0 0 30px rgba(168, 85, 247, 0.35);
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .felix-btn.tapped {
+      animation: none;
+      transform: scale(0.92, 0.89);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.6), inset 0 0 32px rgba(168, 85, 247, 0.4);
     }
 
     .felix-svg {
-      width: 165px;
-      height: 165px;
+      width: 168px;
+      height: 168px;
       pointer-events: none;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.35));
+    }
+
+    .eye-group {
+      transform-origin: 100px 100px;
+      transition: transform 0.08s ease;
+    }
+
+    .eye-group.blink {
+      transform: scaleY(0.12);
+    }
+
+    /* Эффекты клика */
+    .ripple {
+      position: fixed;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(226, 232, 255, 0.85);
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1);
+      animation: rippleAnim 0.55s ease-out forwards;
+      z-index: 90;
+    }
+
+    @keyframes rippleAnim {
+      0% { opacity: 0.9; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(5.5); }
+    }
+
+    .spark {
+      position: fixed;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 95;
+      animation: sparkAnim 0.55s ease-out forwards;
+    }
+
+    @keyframes sparkAnim {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); }
     }
 
     .float-text {
@@ -166,25 +285,62 @@
       font-size: 24px;
       font-weight: 800;
       color: #f0abfc;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
       pointer-events: none;
-      animation: floatUp 0.75s ease-out forwards;
+      animation: floatUp 0.78s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
       z-index: 100;
     }
 
+    .float-text.crit {
+      font-size: 30px;
+      color: var(--gold);
+      text-shadow: 0 0 16px rgba(251, 191, 36, 0.8), 0 2px 10px rgba(0, 0, 0, 0.7);
+    }
+
     @keyframes floatUp {
-      0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -125%) scale(1.25); }
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.85); }
+      25% { opacity: 1; transform: translate(-50%, -82%) scale(1.18); }
+      100% { opacity: 0; transform: translate(-50%, -145%) scale(1.0); }
     }
 
     /* Магазин */
-    .shop-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 4px 0 8px;
+    .shop-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      margin-top: 2px;
+    }
+
+    .shop-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), #7e22ce);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(168, 85, 247, 0.4);
     }
 
     .shop {
@@ -197,32 +353,81 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 14px;
-      padding: 12px 14px;
+      border-radius: 15px;
+      padding: 12px 13px;
       cursor: pointer;
-      transition: transform 0.1s ease, border-color 0.2s ease, opacity 0.2s ease;
+      backdrop-filter: blur(8px);
+      transition: transform 0.12s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      animation: cardIn 0.22s ease both;
     }
 
-    .upgrade-card:active {
-      transform: scale(0.98);
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .upgrade-card.affordable {
+      border-color: rgba(192, 132, 252, 0.65);
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.18);
+    }
+
+    .upgrade-card:active:not(.disabled) {
+      transform: scale(0.97);
+    }
+
+    .upgrade-card.bought {
+      animation: buyFlash 0.35s ease;
+    }
+
+    @keyframes buyFlash {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.03); border-color: var(--success); box-shadow: 0 0 18px rgba(74, 222, 128, 0.45); }
+      100% { transform: scale(1); }
     }
 
     .upgrade-card.disabled {
-      opacity: 0.52;
+      opacity: 0.5;
       cursor: not-allowed;
+    }
+
+    .upgrade-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 21px;
+      flex-shrink: 0;
     }
 
     .upgrade-left {
       display: flex;
       flex-direction: column;
       gap: 3px;
+      flex: 1;
+      min-width: 0;
     }
 
     .upgrade-name {
       font-weight: 700;
       font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .owned-tag {
+      font-size: 11px;
+      color: #d8b4fe;
+      background: rgba(168, 85, 247, 0.22);
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 600;
     }
 
     .upgrade-desc {
@@ -239,6 +444,12 @@
       border-radius: 10px;
       min-width: 82px;
       text-align: center;
+      box-shadow: 0 3px 10px rgba(126, 34, 206, 0.35);
+    }
+
+    .upgrade-card.disabled .upgrade-buy {
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: none;
     }
 
     .footer-actions {
@@ -249,7 +460,7 @@
 
     .reset-btn {
       background: transparent;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       color: var(--muted);
       font-size: 12px;
       padding: 7px 14px;
@@ -259,6 +470,8 @@
   </style>
 </head>
 <body>
+  <canvas id="snowCanvas"></canvas>
+
   <div class="app">
     <div class="header">
       <div class="user-info">
@@ -273,6 +486,7 @@
       <div class="sub-stats">
         <span id="cpcDisplay">+1 за клик</span>
         <span id="cpsDisplay">+0 / сек</span>
+        <span class="combo-pill" id="comboPill">Комбо x1</span>
       </div>
       <div class="xp-bar-wrap">
         <div class="xp-bar" id="xpBar"></div>
@@ -280,23 +494,20 @@
     </div>
 
     <div class="stage">
+      <div class="aura"></div>
       <button class="felix-btn" id="felixBtn" aria-label="Погладить Феликса">
         <!-- Снежный барс Феликс (округлые уши без кисточек) -->
         <svg class="felix-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-          <!-- Округлые уши барса (без кисточек) -->
           <circle cx="52" cy="58" r="24" fill="#d8dee9" stroke="#94a3b8" stroke-width="4" />
           <circle cx="52" cy="60" r="13" fill="#f1d4e5" />
           <circle cx="148" cy="58" r="24" fill="#d8dee9" stroke="#94a3b8" stroke-width="4" />
           <circle cx="148" cy="60" r="13" fill="#f1d4e5" />
 
-          <!-- Голова -->
           <ellipse cx="100" cy="108" rx="68" ry="60" fill="#e5eaf0" stroke="#94a3b8" stroke-width="4" />
 
-          <!-- Щёки / пушистый мех по бокам -->
           <path d="M36 112 Q26 124 44 134 Q38 144 58 148" fill="#e5eaf0" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
           <path d="M164 112 Q174 124 156 134 Q162 144 142 148" fill="#e5eaf0" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
 
-          <!-- Пятна снежного барса -->
           <ellipse cx="78" cy="66" rx="6" ry="4" fill="#475569" opacity="0.75" transform="rotate(-15 78 66)" />
           <ellipse cx="122" cy="66" rx="6" ry="4" fill="#475569" opacity="0.75" transform="rotate(15 122 66)" />
           <ellipse cx="100" cy="58" rx="7" ry="4" fill="#475569" opacity="0.7" />
@@ -305,32 +516,34 @@
           <circle cx="48" cy="116" r="4" fill="#64748b" opacity="0.55" />
           <circle cx="152" cy="116" r="4" fill="#64748b" opacity="0.55" />
 
-          <!-- Светлая мордочка -->
           <ellipse cx="100" cy="130" rx="30" ry="22" fill="#f8fafc" />
 
-          <!-- Глаза -->
-          <ellipse cx="74" cy="100" rx="11" ry="13" fill="#0f172a" />
-          <ellipse cx="74" cy="98" rx="7" ry="9" fill="#38bdf8" />
-          <circle cx="74" cy="100" r="4.5" fill="#0f172a" />
-          <circle cx="77" cy="94" r="3" fill="#ffffff" />
+          <g class="eye-group" id="felixEyes">
+            <ellipse cx="74" cy="100" rx="11" ry="13" fill="#0f172a" />
+            <ellipse cx="74" cy="98" rx="7" ry="9" fill="#38bdf8" />
+            <circle cx="74" cy="100" r="4.5" fill="#0f172a" />
+            <circle cx="77" cy="94" r="3" fill="#ffffff" />
 
-          <ellipse cx="126" cy="100" rx="11" ry="13" fill="#0f172a" />
-          <ellipse cx="126" cy="98" rx="7" ry="9" fill="#38bdf8" />
-          <circle cx="126" cy="100" r="4.5" fill="#0f172a" />
-          <circle cx="129" cy="94" r="3" fill="#ffffff" />
+            <ellipse cx="126" cy="100" rx="11" ry="13" fill="#0f172a" />
+            <ellipse cx="126" cy="98" rx="7" ry="9" fill="#38bdf8" />
+            <circle cx="126" cy="100" r="4.5" fill="#0f172a" />
+            <circle cx="129" cy="94" r="3" fill="#ffffff" />
+          </g>
 
-          <!-- Нос и улыбка -->
           <path d="M91 122 Q100 116 109 122 Q105 130 100 131 Q95 130 91 122 Z" fill="#f472b6" />
           <path d="M100 131 L100 136 M88 136 Q94 143 100 136 Q106 143 112 136" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round" />
 
-          <!-- Усы -->
           <path d="M72 128 L44 123 M72 134 L42 136 M128 128 L156 123 M128 134 L158 136" stroke="#64748b" stroke-width="2" stroke-linecap="round" />
         </svg>
       </button>
     </div>
 
-    <div class="shop-title">
-      <span>Магазин улучшений</span>
+    <div class="shop-header">
+      <div class="shop-title">Магазин улучшений</div>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="click">Клик</button>
+        <button class="tab-btn" data-tab="auto">Авто</button>
+      </div>
     </div>
     <div class="shop" id="shop"></div>
 
@@ -340,13 +553,59 @@
   </div>
 
   <script>
+    /* === ПАДАЮЩИЙ СНЕГ === */
+    const snowCanvas = document.getElementById('snowCanvas');
+    const sCtx = snowCanvas.getContext('2d');
+    let snowflakes = [];
+
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      const count = Math.min(75, Math.floor((window.innerWidth * window.innerHeight) / 9000));
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 2.6 + 0.9,
+        speed: Math.random() * 0.9 + 0.35,
+        drift: Math.random() * 0.6 - 0.3,
+        phase: Math.random() * Math.PI * 2,
+        alpha: Math.random() * 0.55 + 0.25
+      }));
+    }
+
+    function drawSnow() {
+      sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      for (const f of snowflakes) {
+        f.phase += 0.015;
+        f.y += f.speed;
+        f.x += f.drift + Math.sin(f.phase) * 0.35;
+
+        if (f.y > snowCanvas.height + 6) {
+          f.y = -6;
+          f.x = Math.random() * snowCanvas.width;
+        }
+        if (f.x > snowCanvas.width + 6) f.x = -6;
+        if (f.x < -6) f.x = snowCanvas.width + 6;
+
+        sCtx.beginPath();
+        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        sCtx.fillStyle = `rgba(240, 248, 255, ${f.alpha})`;
+        sCtx.fill();
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    window.addEventListener('resize', resizeSnow);
+    resizeSnow();
+    drawSnow();
+
+    /* === TELEGRAM WEB APP === */
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
       try { tg.expand(); } catch (e) {}
     }
 
-    // Уникальный ID пользователя (для раздельного сохранения)
     const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
     const userId = tgUser && tgUser.id ? String(tgUser.id) : 'local_guest';
     const userName = tgUser && tgUser.first_name ? tgUser.first_name : 'Игрок';
@@ -354,56 +613,57 @@
 
     document.getElementById('userName').textContent = userName;
 
-    // Доступность CloudStorage (Telegram 6.9+)
     const hasCloudStorage = Boolean(
-      tg &&
-      tg.CloudStorage &&
+      tg && tg.CloudStorage &&
       typeof tg.CloudStorage.getItem === 'function' &&
       typeof tg.CloudStorage.setItem === 'function'
     );
 
     const UPGRADES = [
-      { id: 'pat', name: 'Мягкая лапка', desc: '+1 к клику', baseCost: 15, mult: 1.45, cpc: 1, cps: 0 },
-      { id: 'brush', name: 'Расчёска для барса', desc: '+3 к клику', baseCost: 100, mult: 1.5, cpc: 3, cps: 0 },
-      { id: 'treat', name: 'Вкусняшка', desc: '+1 в секунду', baseCost: 50, mult: 1.4, cpc: 0, cps: 1 },
-      { id: 'toy', name: 'Клубок ниток', desc: '+5 в секунду', baseCost: 350, mult: 1.45, cpc: 0, cps: 5 },
-      { id: 'bed', name: 'Тёплая лежанка', desc: '+20 в секунду', baseCost: 1500, mult: 1.5, cpc: 0, cps: 20 }
+      { id: 'pat', category: 'click', icon: '🐾', name: 'Мягкая лапка', desc: '+1 к клику', baseCost: 15, mult: 1.45, cpc: 1, cps: 0 },
+      { id: 'brush', category: 'click', icon: '🪮', name: 'Расчёска для барса', desc: '+3 к клику', baseCost: 100, mult: 1.5, cpc: 3, cps: 0 },
+      { id: 'gloves', category: 'click', icon: '🧤', name: 'Тёплые варежки', desc: '+10 к клику', baseCost: 550, mult: 1.52, cpc: 10, cps: 0 },
+      { id: 'treat', category: 'auto', icon: '🍖', name: 'Вкусняшка', desc: '+1 в секунду', baseCost: 50, mult: 1.4, cpc: 0, cps: 1 },
+      { id: 'toy', category: 'auto', icon: '🧶', name: 'Клубок ниток', desc: '+5 в секунду', baseCost: 350, mult: 1.45, cpc: 0, cps: 5 },
+      { id: 'bed', category: 'auto', icon: '🛏️', name: 'Тёплая лежанка', desc: '+20 в секунду', baseCost: 1500, mult: 1.5, cpc: 0, cps: 20 }
     ];
+
+    let currentTab = 'click';
+    let lastLevel = 1;
+    let comboHits = 0;
+    let comboTimer = null;
 
     let state = {
       score: 0,
       totalClicks: 0,
       upgrades: {}
     };
-
     UPGRADES.forEach(u => { state.upgrades[u.id] = 0; });
 
     function getUpgradeCost(u) {
-      const count = state.upgrades[u.id] || 0;
-      return Math.floor(u.baseCost * Math.pow(u.mult, count));
+      return Math.floor(u.baseCost * Math.pow(u.mult, state.upgrades[u.id] || 0));
     }
 
     function getCpc() {
       let cpc = 1;
-      UPGRADES.forEach(u => {
-        cpc += (state.upgrades[u.id] || 0) * u.cpc;
-      });
+      UPGRADES.forEach(u => { cpc += (state.upgrades[u.id] || 0) * u.cpc; });
       return cpc;
     }
 
     function getCps() {
       let cps = 0;
-      UPGRADES.forEach(u => {
-        cps += (state.upgrades[u.id] || 0) * u.cps;
-      });
+      UPGRADES.forEach(u => { cps += (state.upgrades[u.id] || 0) * u.cps; });
       return cps;
     }
 
+    function getComboMult() {
+      if (comboHits >= 18) return 3;
+      if (comboHits >= 8) return 2;
+      return 1;
+    }
+
     function getLevelInfo() {
-      // Каждые 100 кликов / очков прогресса — новый уровень с плавным ростом
-      let lvl = 1;
-      let req = 50;
-      let xp = state.totalClicks;
+      let lvl = 1, req = 50, xp = state.totalClicks;
       while (xp >= req) {
         xp -= req;
         lvl++;
@@ -418,38 +678,79 @@
       el.style.color = isOk ? 'var(--success)' : '#f87171';
     }
 
-    function render() {
-      const scoreFloor = Math.floor(state.score);
-      document.getElementById('scoreDisplay').textContent = scoreFloor.toLocaleString('ru-RU');
-      document.getElementById('cpcDisplay').textContent = `+${getCpc()} за клик`;
-      document.getElementById('cpsDisplay').textContent = `+${getCps()} / сек`;
+    function spawnSparks(x, y, count, colors) {
+      for (let i = 0; i < count; i++) {
+        const sp = document.createElement('div');
+        sp.className = 'spark';
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const dist = 34 + Math.random() * 44;
+        sp.style.left = `${x}px`;
+        sp.style.top = `${y}px`;
+        sp.style.background = colors[i % colors.length];
+        sp.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        sp.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        document.body.appendChild(sp);
+        setTimeout(() => sp.remove(), 550);
+      }
+    }
 
-      const { lvl, pct } = getLevelInfo();
-      document.getElementById('levelBadge').textContent = `Ур. ${lvl}`;
-      document.getElementById('xpBar').style.width = `${pct}%`;
-
+    function renderShop() {
       const shopEl = document.getElementById('shop');
       shopEl.innerHTML = '';
-      UPGRADES.forEach(u => {
+      const items = UPGRADES.filter(u => u.category === currentTab);
+      items.forEach((u, idx) => {
         const count = state.upgrades[u.id] || 0;
         const cost = getUpgradeCost(u);
         const canBuy = state.score >= cost;
 
         const card = document.createElement('div');
-        card.className = 'upgrade-card' + (canBuy ? '' : ' disabled');
+        card.className = 'upgrade-card ' + (canBuy ? 'affordable' : 'disabled');
+        card.style.animationDelay = `${idx * 0.04}s`;
         card.innerHTML = `
+          <div class="upgrade-icon">${u.icon}</div>
           <div class="upgrade-left">
-            <div class="upgrade-name">${u.name} <span style="color:#c4b5fd;font-weight:500;">(ур. ${count})</span></div>
+            <div class="upgrade-name">${u.name} <span class="owned-tag">ур. ${count}</span></div>
             <div class="upgrade-desc">${u.desc}</div>
           </div>
           <div class="upgrade-buy">${cost.toLocaleString('ru-RU')}</div>
         `;
-        card.addEventListener('click', () => buyUpgrade(u.id));
+        card.addEventListener('click', () => buyUpgrade(u.id, card));
         shopEl.appendChild(card);
       });
     }
 
-    function buyUpgrade(id) {
+    function render(rebuildShop = true) {
+      document.getElementById('scoreDisplay').textContent = Math.floor(state.score).toLocaleString('ru-RU');
+      document.getElementById('cpcDisplay').textContent = `+${getCpc()} за клик`;
+      document.getElementById('cpsDisplay').textContent = `+${getCps()} / сек`;
+
+      const mult = getComboMult();
+      const comboEl = document.getElementById('comboPill');
+      if (mult > 1) {
+        comboEl.textContent = `Комбо x${mult}`;
+        comboEl.classList.add('active');
+      } else {
+        comboEl.classList.remove('active');
+      }
+
+      const { lvl, pct } = getLevelInfo();
+      const badge = document.getElementById('levelBadge');
+      badge.textContent = `Ур. ${lvl}`;
+      document.getElementById('xpBar').style.width = `${pct}%`;
+
+      if (lvl > lastLevel) {
+        lastLevel = lvl;
+        badge.classList.remove('pop');
+        void badge.offsetWidth;
+        badge.classList.add('pop');
+        const rect = document.getElementById('felixBtn').getBoundingClientRect();
+        spawnSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, 16, ['#fbbf24', '#38bdf8', '#c084fc', '#ffffff']);
+      }
+
+      if (rebuildShop) renderShop();
+    }
+
+    function buyUpgrade(id, cardEl) {
       const u = UPGRADES.find(item => item.id === id);
       if (!u) return;
       const cost = getUpgradeCost(u);
@@ -462,10 +763,27 @@
         try { tg.HapticFeedback.impactOccurred('medium'); } catch (e) {}
       }
 
-      render();
+      if (cardEl) {
+        cardEl.classList.remove('bought');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('bought');
+      }
+
+      render(true);
       saveState();
     }
 
+    /* Вкладки магазина */
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentTab = btn.dataset.tab;
+        renderShop();
+      });
+    });
+
+    /* Сохранение и загрузка */
     function applyLoadedData(raw) {
       if (!raw) return false;
       try {
@@ -477,6 +795,7 @@
           UPGRADES.forEach(u => {
             state.upgrades[u.id] = Number(parsed.upgrades && parsed.upgrades[u.id]) || 0;
           });
+          lastLevel = getLevelInfo().lvl;
           return true;
         }
       } catch (e) {}
@@ -489,78 +808,120 @@
           if (!err && value && applyLoadedData(value)) {
             setStatus('Облако Telegram подключено');
           } else {
-            const localRaw = localStorage.getItem(STORAGE_KEY);
-            applyLoadedData(localRaw);
+            applyLoadedData(localStorage.getItem(STORAGE_KEY));
             setStatus('Облако готово (личный аккаунт)');
           }
-          render();
+          render(true);
         });
       } else {
-        const localRaw = localStorage.getItem(STORAGE_KEY);
-        applyLoadedData(localRaw);
+        applyLoadedData(localStorage.getItem(STORAGE_KEY));
         setStatus('Сохранение локально (личный ID)');
-        render();
+        render(true);
       }
     }
 
     let saveTimeout = null;
     function saveState() {
       const payload = JSON.stringify(state);
-      try {
-        localStorage.setItem(STORAGE_KEY, payload);
-      } catch (e) {}
-
+      try { localStorage.setItem(STORAGE_KEY, payload); } catch (e) {}
       if (!hasCloudStorage) return;
 
       clearTimeout(saveTimeout);
       saveTimeout = setTimeout(() => {
         tg.CloudStorage.setItem('save_v2', payload, (err) => {
-          if (!err) {
-            setStatus('Сохранено в облако');
-          } else {
-            setStatus('Ошибка облака (сохранено локально)', false);
-          }
+          setStatus(err ? 'Ошибка облака (сохранено локально)' : 'Сохранено в облако', !err);
         });
       }, 600);
     }
 
-    // Клик по Феликсу
+    /* Моргание глаз Феликса */
+    const felixEyes = document.getElementById('felixEyes');
+    function scheduleBlink() {
+      setTimeout(() => {
+        felixEyes.classList.add('blink');
+        setTimeout(() => {
+          felixEyes.classList.remove('blink');
+          scheduleBlink();
+        }, 120);
+      }, 2600 + Math.random() * 2800);
+    }
+    scheduleBlink();
+
+    /* Улучшенный клик (мультитач, комбо, криты, искры, волна) */
     const felixBtn = document.getElementById('felixBtn');
+    const scoreEl = document.getElementById('scoreDisplay');
+
     felixBtn.addEventListener('pointerdown', (e) => {
-      const gain = getCpc();
+      e.preventDefault();
+      comboHits++;
+      clearTimeout(comboTimer);
+      comboTimer = setTimeout(() => {
+        comboHits = 0;
+        render(false);
+      }, 1200);
+
+      const isCrit = Math.random() < 0.08;
+      const mult = getComboMult() * (isCrit ? 2 : 1);
+      const gain = getCpc() * mult;
+
       state.score += gain;
       state.totalClicks += gain;
 
       if (tg && tg.HapticFeedback) {
-        try { tg.HapticFeedback.impactOccurred('light'); } catch (err) {}
+        try {
+          tg.HapticFeedback.impactOccurred(isCrit ? 'heavy' : 'light');
+        } catch (err) {}
       }
 
-      const ft = document.createElement('div');
-      ft.className = 'float-text';
-      ft.textContent = `+${gain}`;
-      ft.style.left = `${e.clientX}px`;
-      ft.style.top = `${e.clientY}px`;
-      document.body.appendChild(ft);
-      setTimeout(() => ft.remove(), 750);
+      felixBtn.classList.add('tapped');
+      scoreEl.classList.add('bump');
+      setTimeout(() => {
+        felixBtn.classList.remove('tapped');
+        scoreEl.classList.remove('bump');
+      }, 85);
 
-      render();
+      const x = e.clientX || (felixBtn.getBoundingClientRect().left + 107);
+      const y = e.clientY || (felixBtn.getBoundingClientRect().top + 107);
+
+      const rip = document.createElement('div');
+      rip.className = 'ripple';
+      rip.style.left = `${x}px`;
+      rip.style.top = `${y}px`;
+      document.body.appendChild(rip);
+      setTimeout(() => rip.remove(), 550);
+
+      spawnSparks(
+        x, y,
+        isCrit ? 10 : 5,
+        isCrit ? ['#fbbf24', '#fde047', '#ffffff'] : ['#c084fc', '#38bdf8', '#f0abfc']
+      );
+
+      const ft = document.createElement('div');
+      ft.className = 'float-text' + (isCrit ? ' crit' : '');
+      ft.textContent = isCrit ? `КРИТ +${gain}!` : `+${gain}`;
+      ft.style.left = `${x}px`;
+      ft.style.top = `${y}px`;
+      document.body.appendChild(ft);
+      setTimeout(() => ft.remove(), 780);
+
+      render(true);
       saveState();
     });
 
-    // Сброс прогресса
+    /* Сброс прогресса */
     document.getElementById('resetBtn').addEventListener('click', () => {
       const doReset = () => {
         state = { score: 0, totalClicks: 0, upgrades: {} };
         UPGRADES.forEach(u => { state.upgrades[u.id] = 0; });
+        lastLevel = 1;
+        comboHits = 0;
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
         if (hasCloudStorage) {
-          tg.CloudStorage.removeItem('save_v2', () => {
-            setStatus('Прогресс сброшен');
-          });
+          tg.CloudStorage.removeItem('save_v2', () => setStatus('Прогресс сброшен'));
         } else {
           setStatus('Прогресс сброшен');
         }
-        render();
+        render(true);
       };
 
       if (tg && typeof tg.showConfirm === 'function') {
@@ -572,12 +933,12 @@
       }
     });
 
-    // Автоклик раз в секунду + периодическое сохранение
+    /* Автодоход */
     setInterval(() => {
       const cps = getCps();
       if (cps > 0) {
         state.score += cps;
-        render();
+        render(true);
       }
     }, 1000);
 
