@@ -2,370 +2,192 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Фурри Кликер — Феликс</title>
-  <!-- Официальный скрипт Telegram Mini Apps -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --bg-dark: #110c1f;
       --bg-mid: #1c1333;
-      --card-bg: rgba(39, 28, 69, 0.72);
+      --card-bg: rgba(39, 28, 69, 0.78);
       --card-border: rgba(196, 155, 255, 0.22);
-      --accent-pink: #ff8ed1;
-      --accent-violet: #a78bfa;
-      --accent-cyan: #7dd3fc;
-      --accent-mint: #86efac;
-      --text-main: #f8f5ff;
-      --text-muted: #b8a8d8;
-      --shadow-glow: 0 12px 32px rgba(167, 139, 250, 0.25);
-      --safe-top: env(safe-area-inset-top, 0px);
-      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --accent: #a855f7;
+      --accent-glow: rgba(168, 85, 247, 0.45);
+      --accent-2: #38bdf8;
+      --text: #f8f5ff;
+      --muted: #b8a9d9;
+      --success: #4ade80;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      -webkit-user-select: none;
     }
 
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
-      height: 100%;
-      overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
-      color: var(--text-main);
-      background:
-        radial-gradient(circle at 18% 12%, rgba(255, 142, 209, 0.18), transparent 42%),
-        radial-gradient(circle at 85% 22%, rgba(125, 211, 252, 0.16), transparent 44%),
-        radial-gradient(circle at 50% 90%, rgba(167, 139, 250, 0.22), transparent 50%),
-        linear-gradient(160deg, var(--bg-dark) 0%, var(--bg-mid) 55%, #160e2a 100%);
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #2a1b4e 0%, var(--bg-mid) 45%, var(--bg-dark) 100%);
+      color: var(--text);
+      overflow-x: hidden;
     }
 
     .app {
-      position: relative;
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 14px 16px 28px;
       display: flex;
       flex-direction: column;
-      width: 100%;
-      max-width: 480px;
-      height: 100%;
-      margin: 0 auto;
-      padding-top: var(--safe-top);
-      padding-bottom: calc(var(--safe-bottom) + 78px);
+      gap: 14px;
     }
 
-    /* Верхняя панель статистики */
+    /* Шапка */
     .header {
-      padding: 14px 16px 8px;
-      flex-shrink: 0;
-    }
-
-    .top-row {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .brand {
-      display: flex;
       align-items: center;
-      gap: 8px;
-    }
-
-    .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent-pink), var(--accent-violet));
-      display: grid;
-      place-items: center;
-      font-size: 18px;
-      box-shadow: 0 4px 14px rgba(255, 142, 209, 0.35);
-    }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.2px;
-      line-height: 1.1;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .pps-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 7px 11px;
-      border-radius: 999px;
-      background: rgba(125, 211, 252, 0.14);
-      border: 1px solid rgba(125, 211, 252, 0.28);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--accent-cyan);
-      white-space: nowrap;
-    }
-
-    /* Карточка баланса и уровня */
-    .stats-card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 22px;
-      padding: 14px 16px;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      box-shadow: var(--shadow-glow);
+      border-radius: 16px;
+      padding: 10px 14px;
+      backdrop-filter: blur(8px);
     }
 
-    .balance-wrap {
+    .user-info {
       display: flex;
-      align-items: baseline;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 10px;
+      flex-direction: column;
+      gap: 2px;
     }
 
-    .balance-icon {
-      font-size: 28px;
-      filter: drop-shadow(0 0 10px rgba(255, 142, 209, 0.45));
+    .user-name {
+      font-weight: 700;
+      font-size: 15px;
     }
 
-    .balance-value {
-      font-size: 38px;
-      font-weight: 900;
-      letter-spacing: -0.5px;
-      background: linear-gradient(120deg, #fff5fc 0%, var(--accent-pink) 50%, var(--accent-cyan) 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      line-height: 1;
-    }
-
-    .balance-label {
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: -6px;
-      margin-bottom: 10px;
-    }
-
-    .level-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      margin-bottom: 6px;
-      gap: 8px;
+    .save-status {
+      font-size: 11px;
+      color: var(--success);
     }
 
     .level-badge {
+      background: rgba(168, 85, 247, 0.22);
+      border: 1px solid rgba(168, 85, 247, 0.5);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e9d5ff;
+    }
+
+    /* Баланс и прогресс */
+    .stats {
+      text-align: center;
+      padding: 6px 0;
+    }
+
+    .score {
+      font-size: 42px;
       font-weight: 800;
-      color: var(--accent-pink);
+      letter-spacing: -0.5px;
+      text-shadow: 0 0 20px var(--accent-glow);
+      line-height: 1.1;
     }
 
-    .level-status {
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .sub-stats {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: center;
+      gap: 14px;
     }
 
-    .progress-track {
+    .xp-bar-wrap {
+      margin-top: 10px;
       width: 100%;
       height: 10px;
+      background: rgba(255, 255, 255, 0.1);
       border-radius: 999px;
-      background: rgba(17, 12, 31, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.08);
       overflow: hidden;
     }
 
-    .progress-fill {
+    .xp-bar {
       height: 100%;
       width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
       border-radius: 999px;
-      background: linear-gradient(90deg, var(--accent-violet), var(--accent-pink), var(--accent-cyan));
-      box-shadow: 0 0 12px rgba(255, 142, 209, 0.55);
-      transition: width 0.25s ease;
+      transition: width 0.2s ease;
     }
 
-    /* Основной контейнер вкладок */
-    .content {
-      flex: 1;
-      overflow-y: auto;
-      padding: 8px 16px 16px;
+    /* Зона клика */
+    .stage {
       position: relative;
-      scrollbar-width: none;
-    }
-
-    .content::-webkit-scrollbar {
-      display: none;
-    }
-
-    .tab-pane {
-      display: none;
-      height: 100%;
-    }
-
-    .tab-pane.active {
       display: flex;
-      flex-direction: column;
-    }
-
-    /* Экран кликера */
-    .clicker-stage {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
       justify-content: center;
-      position: relative;
-      padding: 8px 0 12px;
-    }
-
-    .felix-ring {
-      position: relative;
-      width: min(74vw, 290px);
-      aspect-ratio: 1 / 1;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      background: radial-gradient(circle, rgba(167, 139, 250, 0.22) 0%, rgba(255, 142, 209, 0.08) 58%, transparent 72%);
-    }
-
-    .felix-ring::before {
-      content: "";
-      position: absolute;
-      inset: 8px;
-      border-radius: 50%;
-      border: 2px dashed rgba(255, 142, 209, 0.35);
-      animation: spinSlow 24s linear infinite;
-      pointer-events: none;
-    }
-
-    @keyframes spinSlow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
+      align-items: center;
+      padding: 12px 0;
+      min-height: 240px;
     }
 
     .felix-btn {
-      position: relative;
-      width: 86%;
-      height: 86%;
-      border: none;
+      width: 210px;
+      height: 210px;
       border-radius: 50%;
-      padding: 0;
-      cursor: pointer;
-      background: radial-gradient(circle at 35% 30%, #3a2a68 0%, #241845 65%, #1a1134 100%);
-      box-shadow:
-        0 18px 40px rgba(8, 4, 18, 0.65),
-        inset 0 2px 14px rgba(255, 255, 255, 0.14),
-        0 0 0 3px rgba(196, 155, 255, 0.28);
+      border: 3px solid rgba(196, 155, 255, 0.45);
+      background: radial-gradient(circle at 50% 35%, #3f2b70 0%, #241845 75%);
+      box-shadow: 0 0 40px var(--accent-glow), inset 0 0 25px rgba(255, 255, 255, 0.08);
       display: flex;
-      align-items: center;
       justify-content: center;
-      transition: transform 0.08s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.12s ease;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.12s ease;
+      position: relative;
       touch-action: manipulation;
     }
 
-    .felix-btn:active,
-    .felix-btn.is-tapped {
-      transform: scale(0.93) translateY(3px);
-      box-shadow:
-        0 10px 22px rgba(8, 4, 18, 0.72),
-        inset 0 2px 18px rgba(255, 142, 209, 0.28),
-        0 0 26px rgba(255, 142, 209, 0.45);
+    .felix-btn:active {
+      transform: scale(0.93);
+      box-shadow: 0 0 25px var(--accent-glow), inset 0 0 30px rgba(168, 85, 247, 0.35);
     }
 
     .felix-svg {
-      width: 88%;
-      height: 88%;
+      width: 165px;
+      height: 165px;
       pointer-events: none;
-      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.35));
-      transition: transform 0.12s ease;
     }
 
-    .felix-btn.is-tapped .felix-svg {
-      transform: scale(1.04) translateY(-2px);
-    }
-
-    .click-power-row {
-      margin-top: 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .mini-chip {
-      background: rgba(39, 28, 69, 0.75);
-      border: 1px solid var(--card-border);
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .mini-chip strong {
-      color: var(--text-main);
-    }
-
-    /* Плавающие частицы */
-    .floating-layer {
+    .float-text {
       position: fixed;
-      inset: 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: #f0abfc;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
       pointer-events: none;
-      z-index: 50;
-      overflow: hidden;
-    }
-
-    .float-item {
-      position: fixed;
-      font-weight: 900;
-      font-size: 20px;
-      color: #fff;
-      text-shadow: 0 2px 10px rgba(255, 142, 209, 0.8);
-      transform: translate(-50%, -50%);
-      animation: floatUp 0.85s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
-      will-change: transform, opacity;
-    }
-
-    .float-emoji {
-      font-size: 18px;
-      animation: floatEmoji 0.95s ease-out forwards;
+      animation: floatUp 0.75s ease-out forwards;
+      z-index: 100;
     }
 
     @keyframes floatUp {
-      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.8); }
-      25% { opacity: 1; transform: translate(-50%, -85%) scale(1.15); }
-      100% { opacity: 0; transform: translate(-50%, -175%) scale(0.95); }
-    }
-
-    @keyframes floatEmoji {
-      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6) rotate(0deg); }
-      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(var(--rot)); }
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -125%) scale(1.25); }
     }
 
     /* Магазин */
-    .section-title {
-      font-size: 13px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--text-muted);
-      margin: 10px 2px 8px;
+    .shop-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 4px 0 8px;
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 6px;
     }
 
-    .shop-list {
+    .shop {
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -373,894 +195,397 @@
 
     .upgrade-card {
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 12px;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 18px;
-      padding: 12px;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      transition: transform 0.12s ease, border-color 0.2s ease, opacity 0.2s ease;
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.2s ease, opacity 0.2s ease;
     }
 
-    .upgrade-card.can-buy {
-      border-color: rgba(255, 142, 209, 0.45);
-      box-shadow: 0 6px 20px rgba(167, 139, 250, 0.16);
+    .upgrade-card:active {
+      transform: scale(0.98);
     }
 
-    .upgrade-card.locked {
-      opacity: 0.62;
+    .upgrade-card.disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
     }
 
-    .upgrade-icon {
-      width: 48px;
-      height: 48px;
-      flex-shrink: 0;
-      border-radius: 15px;
-      display: grid;
-      place-items: center;
-      font-size: 24px;
-      background: linear-gradient(135deg, rgba(167, 139, 250, 0.25), rgba(255, 142, 209, 0.2));
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .upgrade-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .upgrade-head {
+    .upgrade-left {
       display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 2px;
+      flex-direction: column;
+      gap: 3px;
     }
 
     .upgrade-name {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .upgrade-lvl {
-      font-size: 11px;
       font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(167, 139, 250, 0.22);
-      color: var(--accent-violet);
-      flex-shrink: 0;
+      font-size: 14px;
     }
 
     .upgrade-desc {
       font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.25;
-      margin-bottom: 4px;
+      color: var(--muted);
     }
 
-    .upgrade-bonus {
-      font-size: 11px;
+    .upgrade-buy {
+      background: linear-gradient(135deg, var(--accent), #7e22ce);
+      color: #fff;
       font-weight: 700;
-      color: var(--accent-mint);
-    }
-
-    .buy-btn {
-      flex-shrink: 0;
-      border: none;
-      border-radius: 14px;
-      padding: 10px 12px;
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 10px;
       min-width: 82px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 800;
-      color: #160e2a;
-      background: linear-gradient(135deg, var(--accent-pink), var(--accent-violet));
-      box-shadow: 0 4px 12px rgba(255, 142, 209, 0.3);
-      transition: transform 0.08s ease, opacity 0.2s ease;
+      text-align: center;
     }
 
-    .buy-btn:active:not(:disabled) {
-      transform: scale(0.94);
-    }
-
-    .buy-btn:disabled {
-      cursor: not-allowed;
-      background: rgba(255, 255, 255, 0.12);
-      color: var(--text-muted);
-      box-shadow: none;
-    }
-
-    /* Блок сброса прогресса */
-    .settings-box {
-      margin-top: 18px;
-      padding: 14px;
-      border-radius: 18px;
-      background: rgba(255, 92, 138, 0.08);
-      border: 1px solid rgba(255, 92, 138, 0.24);
+    .footer-actions {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .settings-text {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.3;
+      justify-content: center;
+      margin-top: 6px;
     }
 
     .reset-btn {
-      border: 1px solid rgba(255, 110, 145, 0.55);
-      background: rgba(255, 92, 138, 0.18);
-      color: #ffd3df;
-      padding: 9px 12px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .reset-btn:active {
-      transform: scale(0.95);
-    }
-
-    /* Нижнее меню навигации */
-    .bottom-nav {
-      position: fixed;
-      left: 50%;
-      transform: translateX(-50%);
-      bottom: 0;
-      width: 100%;
-      max-width: 480px;
-      padding: 8px 16px calc(10px + var(--safe-bottom));
-      background: rgba(17, 12, 31, 0.88);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border-top: 1px solid rgba(196, 155, 255, 0.18);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      z-index: 40;
-    }
-
-    .nav-btn {
-      position: relative;
-      border: 1px solid transparent;
-      border-radius: 16px;
-      padding: 10px 12px;
       background: transparent;
-      color: var(--text-muted);
-      font-size: 13px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .nav-btn.active {
-      color: var(--text-main);
-      background: rgba(167, 139, 250, 0.2);
-      border-color: rgba(196, 155, 255, 0.35);
-      box-shadow: 0 4px 16px rgba(167, 139, 250, 0.18);
-    }
-
-    .nav-dot {
-      display: none;
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-pink);
-      box-shadow: 0 0 8px var(--accent-pink);
-    }
-
-    .nav-btn.has-badge .nav-dot {
-      display: inline-block;
-    }
-
-    /* Уведомление / модальное окно подтверждения */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(8, 5, 16, 0.72);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 100;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 340px;
-      background: #231842;
-      border: 1px solid var(--card-border);
-      border-radius: 24px;
-      padding: 20px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-    }
-
-    .modal-title {
-      font-size: 18px;
-      font-weight: 800;
-      margin: 0 0 8px;
-    }
-
-    .modal-text {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin: 0 0 18px;
-      line-height: 1.4;
-    }
-
-    .modal-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .btn-secondary {
-      border: 1px solid var(--card-border);
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text-main);
-      padding: 11px;
-      border-radius: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-danger {
-      border: none;
-      background: linear-gradient(135deg, #ff6b93, #e11d48);
-      color: #fff;
-      padding: 11px;
-      border-radius: 14px;
-      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--muted);
+      font-size: 12px;
+      padding: 7px 14px;
+      border-radius: 10px;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
   <div class="app">
-    <!-- Шапка со счётчиком лапок и уровнем -->
-    <header class="header">
-      <div class="top-row">
-        <div class="brand">
-          <div class="brand-badge">🐾</div>
-          <div>
-            <div class="brand-title">Фурри Кликер</div>
-            <div class="brand-sub" id="greetingText">Привет! Погладь Феликса</div>
-          </div>
-        </div>
-        <div class="pps-pill">
-          <span>⚡</span>
-          <span id="ppsValue">0</span>
-          <span>/ сек</span>
-        </div>
+    <div class="header">
+      <div class="user-info">
+        <div class="user-name" id="userName">Игрок</div>
+        <div class="save-status" id="saveStatus">Загрузка сохранения...</div>
       </div>
+      <div class="level-badge" id="levelBadge">Ур. 1</div>
+    </div>
 
-      <div class="stats-card">
-        <div class="balance-wrap">
-          <span class="balance-icon">🐾</span>
-          <span class="balance-value" id="pawsValue">0</span>
-        </div>
-        <div class="balance-label">Лапок собрано</div>
-
-        <div class="level-row">
-          <span class="level-badge" id="levelBadge">Уровень 1</span>
-          <span class="level-status" id="levelStatus">Снежный котёнок</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="levelProgress"></div>
-        </div>
+    <div class="stats">
+      <div class="score" id="scoreDisplay">0</div>
+      <div class="sub-stats">
+        <span id="cpcDisplay">+1 за клик</span>
+        <span id="cpsDisplay">+0 / сек</span>
       </div>
-    </header>
+      <div class="xp-bar-wrap">
+        <div class="xp-bar" id="xpBar"></div>
+      </div>
+    </div>
 
-    <!-- Контент вкладок -->
-    <main class="content">
-      <!-- Вкладка 1: Кликер -->
-      <section class="tab-pane active" id="tabClicker">
-        <div class="clicker-stage">
-          <div class="felix-ring">
-            <button class="felix-btn" id="felixBtn" type="button" aria-label="Погладить снежного барса Феликса">
-              <!-- Стилизованный SVG-портрет снежного барса Феликса (округлые ушки без кисточек, мягкие пятнышки) -->
-              <svg class="felix-svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                  <radialGradient id="furGrad" cx="50%" cy="40%" r="60%">
-                    <stop offset="0%" stop-color="#ffffff" />
-                    <stop offset="68%" stop-color="#e9e4f3" />
-                    <stop offset="100%" stop-color="#cbc2e0" />
-                  </radialGradient>
-                  <radialGradient id="innerEarGrad" cx="50%" cy="60%" r="55%">
-                    <stop offset="0%" stop-color="#ffc1e3" />
-                    <stop offset="100%" stop-color="#d89bc4" />
-                  </radialGradient>
-                  <linearGradient id="scarfGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#a78bfa" />
-                    <stop offset="50%" stop-color="#ff8ed1" />
-                    <stop offset="100%" stop-color="#7dd3fc" />
-                  </linearGradient>
-                  <radialGradient id="eyeGrad" cx="40%" cy="35%" r="60%">
-                    <stop offset="0%" stop-color="#9be7ff" />
-                    <stop offset="60%" stop-color="#38bdf8" />
-                    <stop offset="100%" stop-color="#1e40af" />
-                  </radialGradient>
-                </defs>
+    <div class="stage">
+      <button class="felix-btn" id="felixBtn" aria-label="Погладить Феликса">
+        <!-- Снежный барс Феликс (округлые уши без кисточек) -->
+        <svg class="felix-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <!-- Округлые уши барса (без кисточек) -->
+          <circle cx="52" cy="58" r="24" fill="#d8dee9" stroke="#94a3b8" stroke-width="4" />
+          <circle cx="52" cy="60" r="13" fill="#f1d4e5" />
+          <circle cx="148" cy="58" r="24" fill="#d8dee9" stroke="#94a3b8" stroke-width="4" />
+          <circle cx="148" cy="60" r="13" fill="#f1d4e5" />
 
-                <!-- Пушистый хвост сбоку -->
-                <path d="M168 175 C208 168, 212 126, 186 112 C172 104, 162 120, 174 134 C183 144, 178 158, 158 162" fill="url(#furGrad)" stroke="#9e92b8" stroke-width="2.5" stroke-linecap="round"/>
-                <circle cx="192" cy="126" r="5" fill="#6b5e86" opacity="0.55"/>
-                <circle cx="196" cy="147" r="4.5" fill="#6b5e86" opacity="0.5"/>
-                <circle cx="182" cy="162" r="4" fill="#6b5e86" opacity="0.45"/>
+          <!-- Голова -->
+          <ellipse cx="100" cy="108" rx="68" ry="60" fill="#e5eaf0" stroke="#94a3b8" stroke-width="4" />
 
-                <!-- Округлые ушки снежного барса (без кисточек) -->
-                <circle cx="56" cy="60" r="24" fill="url(#furGrad)" stroke="#a89cc2" stroke-width="2.5"/>
-                <circle cx="56" cy="62" r="14" fill="url(#innerEarGrad)"/>
-                <circle cx="164" cy="60" r="24" fill="url(#furGrad)" stroke="#a89cc2" stroke-width="2.5"/>
-                <circle cx="164" cy="62" r="14" fill="url(#innerEarGrad)"/>
+          <!-- Щёки / пушистый мех по бокам -->
+          <path d="M36 112 Q26 124 44 134 Q38 144 58 148" fill="#e5eaf0" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
+          <path d="M164 112 Q174 124 156 134 Q162 144 142 148" fill="#e5eaf0" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
 
-                <!-- Плечи / тело -->
-                <path d="M58 192 C58 156, 80 144, 110 144 C140 144, 162 156, 162 192 Z" fill="url(#furGrad)" stroke="#a89cc2" stroke-width="2.5"/>
+          <!-- Пятна снежного барса -->
+          <ellipse cx="78" cy="66" rx="6" ry="4" fill="#475569" opacity="0.75" transform="rotate(-15 78 66)" />
+          <ellipse cx="122" cy="66" rx="6" ry="4" fill="#475569" opacity="0.75" transform="rotate(15 122 66)" />
+          <ellipse cx="100" cy="58" rx="7" ry="4" fill="#475569" opacity="0.7" />
+          <circle cx="56" cy="96" r="5" fill="#475569" opacity="0.65" />
+          <circle cx="144" cy="96" r="5" fill="#475569" opacity="0.65" />
+          <circle cx="48" cy="116" r="4" fill="#64748b" opacity="0.55" />
+          <circle cx="152" cy="116" r="4" fill="#64748b" opacity="0.55" />
 
-                <!-- Уютный неоново-пастельный шарф -->
-                <path d="M62 150 C85 166, 135 166, 158 150 L152 172 C130 185, 90 185, 68 172 Z" fill="url(#scarfGrad)" stroke="#fff" stroke-width="1.5" stroke-opacity="0.45"/>
-                <path d="M128 168 L142 196 L124 198 L114 172 Z" fill="#ff8ed1" opacity="0.9"/>
+          <!-- Светлая мордочка -->
+          <ellipse cx="100" cy="130" rx="30" ry="22" fill="#f8fafc" />
 
-                <!-- Голова -->
-                <ellipse cx="110" cy="108" rx="64" ry="54" fill="url(#furGrad)" stroke="#a89cc2" stroke-width="2.5"/>
+          <!-- Глаза -->
+          <ellipse cx="74" cy="100" rx="11" ry="13" fill="#0f172a" />
+          <ellipse cx="74" cy="98" rx="7" ry="9" fill="#38bdf8" />
+          <circle cx="74" cy="100" r="4.5" fill="#0f172a" />
+          <circle cx="77" cy="94" r="3" fill="#ffffff" />
 
-                <!-- Пушистые щёчки -->
-                <path d="M46 112 Q38 122 50 128 Q44 134 58 136" fill="url(#furGrad)" stroke="#a89cc2" stroke-width="2.2" stroke-linecap="round"/>
-                <path d="M174 112 Q182 122 170 128 Q176 134 162 136" fill="url(#furGrad)" stroke="#a89cc2" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="126" cy="100" rx="11" ry="13" fill="#0f172a" />
+          <ellipse cx="126" cy="98" rx="7" ry="9" fill="#38bdf8" />
+          <circle cx="126" cy="100" r="4.5" fill="#0f172a" />
+          <circle cx="129" cy="94" r="3" fill="#ffffff" />
 
-                <!-- Фирменные пятнышки снежного барса -->
-                <g fill="#6d6087" opacity="0.58">
-                  <ellipse cx="96" cy="68" rx="5.5" ry="4" transform="rotate(-12 96 68)"/>
-                  <ellipse cx="124" cy="68" rx="5.5" ry="4" transform="rotate(12 124 68)"/>
-                  <circle cx="110" cy="62" r="3.5"/>
-                  <ellipse cx="66" cy="92" rx="6" ry="4" transform="rotate(-24 66 92)"/>
-                  <ellipse cx="154" cy="92" rx="6" ry="4" transform="rotate(24 154 92)"/>
-                  <circle cx="72" cy="78" r="3.5"/>
-                  <circle cx="148" cy="78" r="3.5"/>
-                </g>
+          <!-- Нос и улыбка -->
+          <path d="M91 122 Q100 116 109 122 Q105 130 100 131 Q95 130 91 122 Z" fill="#f472b6" />
+          <path d="M100 131 L100 136 M88 136 Q94 143 100 136 Q106 143 112 136" fill="none" stroke="#334155" stroke-width="3" stroke-linecap="round" />
 
-                <!-- Бровки -->
-                <path d="M74 90 Q86 84 96 89" fill="none" stroke="#63567d" stroke-width="3" stroke-linecap="round"/>
-                <path d="M124 89 Q134 84 146 90" fill="none" stroke="#63567d" stroke-width="3" stroke-linecap="round"/>
-
-                <!-- Румянец -->
-                <ellipse cx="70" cy="121" rx="11" ry="6" fill="#ff8ed1" opacity="0.45"/>
-                <ellipse cx="150" cy="121" rx="11" ry="6" fill="#ff8ed1" opacity="0.45"/>
-
-                <!-- Глазки -->
-                <g>
-                  <ellipse cx="86" cy="108" rx="12" ry="13" fill="url(#eyeGrad)"/>
-                  <ellipse cx="86" cy="109" rx="5.5" ry="7.5" fill="#17112b"/>
-                  <circle cx="81.5" cy="102" r="4" fill="#ffffff"/>
-                  <circle cx="90" cy="113" r="1.8" fill="#ffffff" opacity="0.9"/>
-
-                  <ellipse cx="134" cy="108" rx="12" ry="13" fill="url(#eyeGrad)"/>
-                  <ellipse cx="134" cy="109" rx="5.5" ry="7.5" fill="#17112b"/>
-                  <circle cx="129.5" cy="102" r="4" fill="#ffffff"/>
-                  <circle cx="138" cy="113" r="1.8" fill="#ffffff" opacity="0.9"/>
-                </g>
-
-                <!-- Носик и милая улыбка -->
-                <path d="M103 121 C103 117, 117 117, 117 121 C117 125, 112 128, 110 128 C108 128, 103 125, 103 121 Z" fill="#ff8ed1"/>
-                <path d="M110 128 L110 133 M110 133 Q101 139 96 132 M110 133 Q119 139 124 132" fill="none" stroke="#53466b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-
-                <!-- Передние лапки на шарфе -->
-                <g>
-                  <ellipse cx="84" cy="176" rx="14" ry="10" fill="#f5f1fc" stroke="#a89cc2" stroke-width="2"/>
-                  <circle cx="78" cy="174" r="3" fill="#ff9bd4"/>
-                  <circle cx="84" cy="171" r="3" fill="#ff9bd4"/>
-                  <circle cx="90" cy="174" r="3" fill="#ff9bd4"/>
-
-                  <ellipse cx="136" cy="176" rx="14" ry="10" fill="#f5f1fc" stroke="#a89cc2" stroke-width="2"/>
-                  <circle cx="130" cy="174" r="3" fill="#ff9bd4"/>
-                  <circle cx="136" cy="171" r="3" fill="#ff9bd4"/>
-                  <circle cx="142" cy="174" r="3" fill="#ff9bd4"/>
-                </g>
-              </svg>
-            </button>
-          </div>
-
-          <div class="click-power-row">
-            <div class="mini-chip">За клик: <strong id="perClickValue">+1</strong> 🐾</div>
-            <div class="mini-chip">Всего кликов: <strong id="totalClicksValue">0</strong></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Вкладка 2: Магазин улучшений -->
-      <section class="tab-pane" id="tabShop">
-        <div class="section-title">✨ Улучшения за клик</div>
-        <div class="shop-list" id="clickUpgradesList"></div>
-
-        <div class="section-title" style="margin-top: 16px;">💤 Автокликеры (в секунду)</div>
-        <div class="shop-list" id="autoUpgradesList"></div>
-
-        <div class="settings-box">
-          <div class="settings-text">
-            Прогресс автоматически сохраняется на устройстве. При необходимости можно начать заново.
-          </div>
-          <button class="reset-btn" id="openResetModalBtn" type="button">Сбросить</button>
-        </div>
-      </section>
-    </main>
-
-    <!-- Нижнее меню -->
-    <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="tabClicker" type="button">
-        <span>🐾</span>
-        <span>Кликер</span>
+          <!-- Усы -->
+          <path d="M72 128 L44 123 M72 134 L42 136 M128 128 L156 123 M128 134 L158 136" stroke="#64748b" stroke-width="2" stroke-linecap="round" />
+        </svg>
       </button>
-      <button class="nav-btn" data-tab="tabShop" id="shopNavBtn" type="button">
-        <span>🛍️</span>
-        <span>Магазин</span>
-        <span class="nav-dot" aria-hidden="true"></span>
-      </button>
-    </nav>
-  </div>
+    </div>
 
-  <!-- Слой для всплывающих эффектов -->
-  <div class="floating-layer" id="floatingLayer"></div>
+    <div class="shop-title">
+      <span>Магазин улучшений</span>
+    </div>
+    <div class="shop" id="shop"></div>
 
-  <!-- Модальное окно подтверждения сброса -->
-  <div class="modal-backdrop" id="resetModal">
-    <div class="modal-card">
-      <h3 class="modal-title">Сбросить прогресс?</h3>
-      <p class="modal-text">Все лапки, уровни и купленные улучшения Феликса будут удалены без возможности восстановления.</p>
-      <div class="modal-actions">
-        <button class="btn-secondary" id="cancelResetBtn" type="button">Отмена</button>
-        <button class="btn-danger" id="confirmResetBtn" type="button">Сбросить</button>
-      </div>
+    <div class="footer-actions">
+      <button class="reset-btn" id="resetBtn">Сбросить мой прогресс</button>
     </div>
   </div>
 
   <script>
-    (() => {
-      // === Инициализация Telegram WebApp SDK ===
-      const tg = window.Telegram?.WebApp || null;
-      if (tg) {
-        try {
-          tg.ready();
-          tg.expand();
-          tg.setHeaderColor?.('#110c1f');
-          tg.setBackgroundColor?.('#110c1f');
-        } catch (e) {
-          console.warn('Telegram WebApp init warning:', e);
-        }
-      }
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      try { tg.expand(); } catch (e) {}
+    }
 
-      // Приветствие с именем пользователя из Telegram (если открыто внутри мессенджера)
-      const userFirstName = tg?.initDataUnsafe?.user?.first_name;
-      if (userFirstName) {
-        document.getElementById('greetingText').textContent = `Привет, ${userFirstName}! Погладь Феликса`;
-      }
+    // Уникальный ID пользователя (для раздельного сохранения)
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    const userId = tgUser && tgUser.id ? String(tgUser.id) : 'local_guest';
+    const userName = tgUser && tgUser.first_name ? tgUser.first_name : 'Игрок';
+    const STORAGE_KEY = `felix_clicker_v2_${userId}`;
 
-      // === Константы игры ===
-      const STORAGE_KEY = 'furry_clicker_felix_save_v1';
+    document.getElementById('userName').textContent = userName;
 
-      const LEVEL_TITLES = [
-        'Снежный котёнок',
-        'Мягкий пушистик',
-        'Хранитель пледа',
-        'Любитель рыбки',
-        'Мастер мурлыканья',
-        'Неоновый барс',
-        'Легенда уютной норки',
-        'Звёздный Феликс'
-      ];
+    // Доступность CloudStorage (Telegram 6.9+)
+    const hasCloudStorage = Boolean(
+      tg &&
+      tg.CloudStorage &&
+      typeof tg.CloudStorage.getItem === 'function' &&
+      typeof tg.CloudStorage.setItem === 'function'
+    );
 
-      const UPGRADES = [
-        // Улучшения за клик
-        {
-          id: 'soft_pads',
-          type: 'click',
-          icon: '🐾',
-          name: 'Мягкие подушечки',
-          desc: 'Делает каждое поглаживание ещё приятнее.',
-          baseCost: 15,
-          costMult: 1.55,
-          power: 1
-        },
-        {
-          id: 'tasty_fish',
-          type: 'click',
-          icon: '🐟',
-          name: 'Вкусная рыбка',
-          desc: 'Феликс радуется и даёт больше лапок за клик.',
-          baseCost: 120,
-          costMult: 1.6,
-          power: 5
-        },
-        {
-          id: 'warm_blanket',
-          type: 'click',
-          icon: '🧣',
-          name: 'Тёплый плед',
-          desc: 'Максимальный уют и мощный бонус к каждому клику.',
-          baseCost: 650,
-          costMult: 1.65,
-          power: 18
-        },
-        // Автокликеры (пассивный доход в секунду)
-        {
-          id: 'scratcher',
-          type: 'auto',
-          icon: '🧶',
-          name: 'Когтеточка',
-          desc: 'Феликс сам играет и приносит лапки каждую секунду.',
-          baseCost: 50,
-          costMult: 1.5,
-          power: 1
-        },
-        {
-          id: 'paw_bot',
-          type: 'auto',
-          icon: '🤖',
-          name: 'Лапо-бот',
-          desc: 'Милый помощник, который гладит барса без остановки.',
-          baseCost: 260,
-          costMult: 1.55,
-          power: 5
-        },
-        {
-          id: 'cozy_bed',
-          type: 'auto',
-          icon: '🛏️',
-          name: 'Уютная лежанка',
-          desc: 'Феликс сладко дремлет и генерирует поток лапок.',
-          baseCost: 1100,
-          costMult: 1.6,
-          power: 18
-        },
-        {
-          id: 'furry_cafe',
-          type: 'auto',
-          icon: '☕',
-          name: 'Фурри-кафе',
-          desc: 'Популярное кафе с друзьями и какао приносит море лапок.',
-          baseCost: 4800,
-          costMult: 1.65,
-          power: 65
-        }
-      ];
+    const UPGRADES = [
+      { id: 'pat', name: 'Мягкая лапка', desc: '+1 к клику', baseCost: 15, mult: 1.45, cpc: 1, cps: 0 },
+      { id: 'brush', name: 'Расчёска для барса', desc: '+3 к клику', baseCost: 100, mult: 1.5, cpc: 3, cps: 0 },
+      { id: 'treat', name: 'Вкусняшка', desc: '+1 в секунду', baseCost: 50, mult: 1.4, cpc: 0, cps: 1 },
+      { id: 'toy', name: 'Клубок ниток', desc: '+5 в секунду', baseCost: 350, mult: 1.45, cpc: 0, cps: 5 },
+      { id: 'bed', name: 'Тёплая лежанка', desc: '+20 в секунду', baseCost: 1500, mult: 1.5, cpc: 0, cps: 20 }
+    ];
 
-      // === Состояние игры ===
-      const defaultState = () => ({
-        paws: 0,
-        totalPawsEarned: 0,
-        totalClicks: 0,
-        levels: {},
-        lastSave: Date.now()
+    let state = {
+      score: 0,
+      totalClicks: 0,
+      upgrades: {}
+    };
+
+    UPGRADES.forEach(u => { state.upgrades[u.id] = 0; });
+
+    function getUpgradeCost(u) {
+      const count = state.upgrades[u.id] || 0;
+      return Math.floor(u.baseCost * Math.pow(u.mult, count));
+    }
+
+    function getCpc() {
+      let cpc = 1;
+      UPGRADES.forEach(u => {
+        cpc += (state.upgrades[u.id] || 0) * u.cpc;
       });
+      return cpc;
+    }
 
-      let state = loadState();
+    function getCps() {
+      let cps = 0;
+      UPGRADES.forEach(u => {
+        cps += (state.upgrades[u.id] || 0) * u.cps;
+      });
+      return cps;
+    }
 
-      // === Элементы DOM ===
-      const pawsValueEl = document.getElementById('pawsValue');
-      const ppsValueEl = document.getElementById('ppsValue');
-      const perClickValueEl = document.getElementById('perClickValue');
-      const totalClicksValueEl = document.getElementById('totalClicksValue');
-      const levelBadgeEl = document.getElementById('levelBadge');
-      const levelStatusEl = document.getElementById('levelStatus');
-      const levelProgressEl = document.getElementById('levelProgress');
-      const felixBtn = document.getElementById('felixBtn');
-      const floatingLayer = document.getElementById('floatingLayer');
-      const clickUpgradesList = document.getElementById('clickUpgradesList');
-      const autoUpgradesList = document.getElementById('autoUpgradesList');
-      const shopNavBtn = document.getElementById('shopNavBtn');
-      const resetModal = document.getElementById('resetModal');
-
-      // === Вспомогательные функции ===
-      function formatNum(num) {
-        if (num >= 1_000_000_000) return (num / 1_000_000_000).toFixed(2).replace(/\.00$/, '') + 'B';
-        if (num >= 1_000_000) return (num / 1_000_000).toFixed(2).replace(/\.00$/, '') + 'M';
-        if (num >= 10_000) return (num / 1_000).toFixed(1).replace(/\.0$/, '') + 'K';
-        return Math.floor(num).toLocaleString('ru-RU');
+    function getLevelInfo() {
+      // Каждые 100 кликов / очков прогресса — новый уровень с плавным ростом
+      let lvl = 1;
+      let req = 50;
+      let xp = state.totalClicks;
+      while (xp >= req) {
+        xp -= req;
+        lvl++;
+        req = Math.floor(req * 1.35);
       }
+      return { lvl, pct: Math.min(100, Math.floor((xp / req) * 100)) };
+    }
 
-      function getUpgradeLevel(id) {
-        return state.levels[id] || 0;
-      }
+    function setStatus(text, isOk = true) {
+      const el = document.getElementById('saveStatus');
+      el.textContent = text;
+      el.style.color = isOk ? 'var(--success)' : '#f87171';
+    }
 
-      function getUpgradeCost(u) {
-        const lvl = getUpgradeLevel(u.id);
-        return Math.floor(u.baseCost * Math.pow(u.costMult, lvl));
-      }
+    function render() {
+      const scoreFloor = Math.floor(state.score);
+      document.getElementById('scoreDisplay').textContent = scoreFloor.toLocaleString('ru-RU');
+      document.getElementById('cpcDisplay').textContent = `+${getCpc()} за клик`;
+      document.getElementById('cpsDisplay').textContent = `+${getCps()} / сек`;
 
-      function getPerClick() {
-        let bonus = 1;
-        for (const u of UPGRADES) {
-          if (u.type === 'click') {
-            bonus += getUpgradeLevel(u.id) * u.power;
-          }
-        }
-        return bonus;
-      }
+      const { lvl, pct } = getLevelInfo();
+      document.getElementById('levelBadge').textContent = `Ур. ${lvl}`;
+      document.getElementById('xpBar').style.width = `${pct}%`;
 
-      function getPerSecond() {
-        let total = 0;
-        for (const u of UPGRADES) {
-          if (u.type === 'auto') {
-            total += getUpgradeLevel(u.id) * u.power;
-          }
-        }
-        return total;
-      }
-
-      // Простая кривая уровней: каждый новый уровень требует больше общего дохода
-      function getLevelInfo(totalEarned) {
-        let level = 1;
-        let threshold = 50;
-        let prevThreshold = 0;
-        while (totalEarned >= threshold) {
-          level++;
-          prevThreshold = threshold;
-          threshold = Math.floor(threshold * 1.9 + 60);
-        }
-        const progress = Math.min(100, Math.max(0, ((totalEarned - prevThreshold) / (threshold - prevThreshold)) * 100));
-        const status = LEVEL_TITLES[Math.min(level - 1, LEVEL_TITLES.length - 1)];
-        return { level, progress, status };
-      }
-
-      function triggerHaptic(style = 'light') {
-        try {
-          tg?.HapticFeedback?.impactOccurred(style);
-        } catch (_) {}
-      }
-
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return defaultState();
-          const parsed = JSON.parse(raw);
-          return {
-            paws: Number(parsed.paws) || 0,
-            totalPawsEarned: Number(parsed.totalPawsEarned) || 0,
-            totalClicks: Number(parsed.totalClicks) || 0,
-            levels: parsed.levels && typeof parsed.levels === 'object' ? parsed.levels : {},
-            lastSave: Number(parsed.lastSave) || Date.now()
-          };
-        } catch (e) {
-          return defaultState();
-        }
-      }
-
-      function saveState() {
-        try {
-          state.lastSave = Date.now();
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (e) {
-          console.warn('Save failed:', e);
-        }
-      }
-
-      // === Всплывающие эффекты при клике ===
-      function spawnClickEffects(x, y, amount) {
-        // Цифра "+X"
-        const numEl = document.createElement('div');
-        numEl.className = 'float-item';
-        numEl.textContent = `+${formatNum(amount)}`;
-        numEl.style.left = `${x}px`;
-        numEl.style.top = `${y - 10}px`;
-        floatingLayer.appendChild(numEl);
-        setTimeout(() => numEl.remove(), 860);
-
-        // Случайные сердечки / лапки
-        const emojis = ['🐾', '💖', '✨', '💜'];
-        for (let i = 0; i < 3; i++) {
-          const em = document.createElement('div');
-          em.className = 'float-item float-emoji';
-          em.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-          const dx = (Math.random() - 0.5) * 110;
-          const dy = -55 - Math.random() * 65;
-          const rot = (Math.random() - 0.5) * 50;
-          em.style.setProperty('--dx', `${dx}px`);
-          em.style.setProperty('--dy', `${dy}px`);
-          em.style.setProperty('--rot', `${rot}deg`);
-          em.style.left = `${x}px`;
-          em.style.top = `${y}px`;
-          floatingLayer.appendChild(em);
-          setTimeout(() => em.remove(), 960);
-        }
-      }
-
-      // === Отрисовка магазина ===
-      function renderShop() {
-        clickUpgradesList.innerHTML = '';
-        autoUpgradesList.innerHTML = '';
-
-        let canAffordAny = false;
-
-        for (const u of UPGRADES) {
-          const lvl = getUpgradeLevel(u.id);
-          const cost = getUpgradeCost(u);
-          const affordable = state.paws >= cost;
-          if (affordable) canAffordAny = true;
-
-          const card = document.createElement('div');
-          card.className = `upgrade-card ${affordable ? 'can-buy' : 'locked'}`;
-
-          const bonusLabel = u.type === 'click'
-            ? `+${u.power} за клик`
-            : `+${u.power} в секунду`;
-
-          card.innerHTML = `
-            <div class="upgrade-icon">${u.icon}</div>
-            <div class="upgrade-info">
-              <div class="upgrade-head">
-                <span class="upgrade-name">${u.name}</span>
-                <span class="upgrade-lvl">ур. ${lvl}</span>
-              </div>
-              <div class="upgrade-desc">${u.desc}</div>
-              <div class="upgrade-bonus">${bonusLabel}</div>
-            </div>
-            <button class="buy-btn" type="button" ${affordable ? '' : 'disabled'} data-id="${u.id}">
-              🐾 ${formatNum(cost)}
-            </button>
-          `;
-
-          card.querySelector('.buy-btn').addEventListener('click', () => buyUpgrade(u.id));
-
-          if (u.type === 'click') {
-            clickUpgradesList.appendChild(card);
-          } else {
-            autoUpgradesList.appendChild(card);
-          }
-        }
-
-        shopNavBtn.classList.toggle('has-badge', canAffordAny);
-      }
-
-      // === Обновление всего интерфейса ===
-      function updateUI() {
-        const perClick = getPerClick();
-        const perSec = getPerSecond();
-        const lvlInfo = getLevelInfo(state.totalPawsEarned);
-
-        pawsValueEl.textContent = formatNum(state.paws);
-        ppsValueEl.textContent = formatNum(perSec);
-        perClickValueEl.textContent = `+${formatNum(perClick)}`;
-        totalClicksValueEl.textContent = formatNum(state.totalClicks);
-
-        levelBadgeEl.textContent = `Уровень ${lvlInfo.level}`;
-        levelStatusEl.textContent = lvlInfo.status;
-        levelProgressEl.style.width = `${lvlInfo.progress.toFixed(1)}%`;
-
-        renderShop();
-      }
-
-      // === Действия игрока ===
-      function handleFelixTap(clientX, clientY) {
-        const gain = getPerClick();
-        state.paws += gain;
-        state.totalPawsEarned += gain;
-        state.totalClicks += 1;
-
-        triggerHaptic('light');
-
-        // Анимация нажатия кнопки
-        felixBtn.classList.add('is-tapped');
-        clearTimeout(felixBtn._tapTimer);
-        felixBtn._tapTimer = setTimeout(() => felixBtn.classList.remove('is-tapped'), 95);
-
-        // Координаты частиц
-        let x = clientX;
-        let y = clientY;
-        if (!x && !y) {
-          const rect = felixBtn.getBoundingClientRect();
-          x = rect.left + rect.width / 2;
-          y = rect.top + rect.height / 2;
-        }
-        spawnClickEffects(x, y, gain);
-
-        saveState();
-        updateUI();
-      }
-
-      function buyUpgrade(id) {
-        const u = UPGRADES.find(item => item.id === id);
-        if (!u) return;
+      const shopEl = document.getElementById('shop');
+      shopEl.innerHTML = '';
+      UPGRADES.forEach(u => {
+        const count = state.upgrades[u.id] || 0;
         const cost = getUpgradeCost(u);
-        if (state.paws < cost) return;
+        const canBuy = state.score >= cost;
 
-        state.paws -= cost;
-        state.levels[id] = getUpgradeLevel(id) + 1;
-        triggerHaptic('medium');
-        saveState();
-        updateUI();
+        const card = document.createElement('div');
+        card.className = 'upgrade-card' + (canBuy ? '' : ' disabled');
+        card.innerHTML = `
+          <div class="upgrade-left">
+            <div class="upgrade-name">${u.name} <span style="color:#c4b5fd;font-weight:500;">(ур. ${count})</span></div>
+            <div class="upgrade-desc">${u.desc}</div>
+          </div>
+          <div class="upgrade-buy">${cost.toLocaleString('ru-RU')}</div>
+        `;
+        card.addEventListener('click', () => buyUpgrade(u.id));
+        shopEl.appendChild(card);
+      });
+    }
+
+    function buyUpgrade(id) {
+      const u = UPGRADES.find(item => item.id === id);
+      if (!u) return;
+      const cost = getUpgradeCost(u);
+      if (state.score < cost) return;
+
+      state.score -= cost;
+      state.upgrades[id] = (state.upgrades[id] || 0) + 1;
+
+      if (tg && tg.HapticFeedback) {
+        try { tg.HapticFeedback.impactOccurred('medium'); } catch (e) {}
       }
 
-      // Клик и тач-обработка Феликса
-      felixBtn.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        handleFelixTap(e.clientX, e.clientY);
-      });
+      render();
+      saveState();
+    }
 
-      // Поддержка клавиатуры (Enter / Space)
-      felixBtn.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          handleFelixTap(0, 0);
+    function applyLoadedData(raw) {
+      if (!raw) return false;
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          state.score = Number(parsed.score) || 0;
+          state.totalClicks = Number(parsed.totalClicks) || 0;
+          state.upgrades = {};
+          UPGRADES.forEach(u => {
+            state.upgrades[u.id] = Number(parsed.upgrades && parsed.upgrades[u.id]) || 0;
+          });
+          return true;
         }
-      });
+      } catch (e) {}
+      return false;
+    }
 
-      // Переключение вкладок
-      const navButtons = document.querySelectorAll('.nav-btn');
-      const tabPanes = document.querySelectorAll('.tab-pane');
-
-      navButtons.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const targetId = btn.dataset.tab;
-          navButtons.forEach(b => b.classList.remove('active'));
-          tabPanes.forEach(p => p.classList.remove('active'));
-          btn.classList.add('active');
-          document.getElementById(targetId).classList.add('active');
-          triggerHaptic('light');
+    function loadState() {
+      if (hasCloudStorage) {
+        tg.CloudStorage.getItem('save_v2', (err, value) => {
+          if (!err && value && applyLoadedData(value)) {
+            setStatus('Облако Telegram подключено');
+          } else {
+            const localRaw = localStorage.getItem(STORAGE_KEY);
+            applyLoadedData(localRaw);
+            setStatus('Облако готово (личный аккаунт)');
+          }
+          render();
         });
-      });
+      } else {
+        const localRaw = localStorage.getItem(STORAGE_KEY);
+        applyLoadedData(localRaw);
+        setStatus('Сохранение локально (личный ID)');
+        render();
+      }
+    }
 
-      // Сброс прогресса через кастомное модальное окно
-      document.getElementById('openResetModalBtn').addEventListener('click', () => {
-        resetModal.classList.add('open');
-      });
+    let saveTimeout = null;
+    function saveState() {
+      const payload = JSON.stringify(state);
+      try {
+        localStorage.setItem(STORAGE_KEY, payload);
+      } catch (e) {}
 
-      document.getElementById('cancelResetBtn').addEventListener('click', () => {
-        resetModal.classList.remove('open');
-      });
+      if (!hasCloudStorage) return;
 
-      resetModal.addEventListener('click', (e) => {
-        if (e.target === resetModal) resetModal.classList.remove('open');
-      });
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(() => {
+        tg.CloudStorage.setItem('save_v2', payload, (err) => {
+          if (!err) {
+            setStatus('Сохранено в облако');
+          } else {
+            setStatus('Ошибка облака (сохранено локально)', false);
+          }
+        });
+      }, 600);
+    }
 
-      document.getElementById('confirmResetBtn').addEventListener('click', () => {
-        state = defaultState();
-        saveState();
-        resetModal.classList.remove('open');
-        triggerHaptic('heavy');
-        updateUI();
-      });
+    // Клик по Феликсу
+    const felixBtn = document.getElementById('felixBtn');
+    felixBtn.addEventListener('pointerdown', (e) => {
+      const gain = getCpc();
+      state.score += gain;
+      state.totalClicks += gain;
 
-      // === Пассивный доход и автосохранение ===
-      let lastTick = performance.now();
-      setInterval(() => {
-        const now = performance.now();
-        const dt = (now - lastTick) / 1000;
-        lastTick = now;
+      if (tg && tg.HapticFeedback) {
+        try { tg.HapticFeedback.impactOccurred('light'); } catch (err) {}
+      }
 
-        const pps = getPerSecond();
-        if (pps > 0) {
-          const gain = pps * dt;
-          state.paws += gain;
-          state.totalPawsEarned += gain;
-          updateUI();
+      const ft = document.createElement('div');
+      ft.className = 'float-text';
+      ft.textContent = `+${gain}`;
+      ft.style.left = `${e.clientX}px`;
+      ft.style.top = `${e.clientY}px`;
+      document.body.appendChild(ft);
+      setTimeout(() => ft.remove(), 750);
+
+      render();
+      saveState();
+    });
+
+    // Сброс прогресса
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      const doReset = () => {
+        state = { score: 0, totalClicks: 0, upgrades: {} };
+        UPGRADES.forEach(u => { state.upgrades[u.id] = 0; });
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        if (hasCloudStorage) {
+          tg.CloudStorage.removeItem('save_v2', () => {
+            setStatus('Прогресс сброшен');
+          });
+        } else {
+          setStatus('Прогресс сброшен');
         }
-      }, 250);
+        render();
+      };
 
-      // Периодическое автосохранение каждые 4 секунды
-      setInterval(saveState, 4000);
-      window.addEventListener('beforeunload', saveState);
+      if (tg && typeof tg.showConfirm === 'function') {
+        tg.showConfirm('Точно сбросить только твой прогресс?', (ok) => {
+          if (ok) doReset();
+        });
+      } else if (confirm('Точно сбросить твой прогресс?')) {
+        doReset();
+      }
+    });
 
-      // Стартовый рендер
-      updateUI();
-    })();
+    // Автоклик раз в секунду + периодическое сохранение
+    setInterval(() => {
+      const cps = getCps();
+      if (cps > 0) {
+        state.score += cps;
+        render();
+      }
+    }, 1000);
+
+    setInterval(() => {
+      if (getCps() > 0) saveState();
+    }, 5000);
+
+    loadState();
   </script>
 </body>
 </html>
